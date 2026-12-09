@@ -1,0 +1,23 @@
+[project]
+name = "interval-sampling-demo"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1", "uvicorn>=0.32,<1", "python-multipart>=0.0.20,<1",
+  "sqlalchemy>=2,<3", "psycopg[binary]>=3.2,<4", "streamlit>=1.40,<2",
+  "requests>=2.32,<3", "plotly>=5.24,<7"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "httpx>=0.27,<1", "ruff>=0.9,<1", "mypy>=1.15,<3", "types-requests"]
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.mypy]
+python_version = "3.11"
+files = ["backend/app"]
+warn_unused_ignores = true

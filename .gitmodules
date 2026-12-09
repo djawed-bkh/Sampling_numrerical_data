@@ -1,0 +1,6 @@
+[submodule "upstream/interval-patterns-sampling"]
+	path = upstream/interval-patterns-sampling
+	url = https://github.com/djawed-bkh/Interval-Patterns-Sampling.git
+[submodule "upstream/constraint-based-sampling"]
+	path = upstream/constraint-based-sampling
+	url = https://github.com/djawed-bkh/Constraint-Based-Sampling.git

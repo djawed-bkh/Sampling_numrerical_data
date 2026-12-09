@@ -1,0 +1,30 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sh sampler-cli/fetch_upstream.sh
+      - run: mvn -B -f sampler-cli/pom.xml verify
+      - run: python -m pip install -e '.[dev]'
+      - run: ruff check .
+      - run: mypy
+      - run: pytest
+      - run: docker build -t interval-sampling:ci .
+      - run: |
+          docker run -d --rm --name sampler-ci -p 7860:7860 interval-sampling:ci
+          trap 'docker stop sampler-ci || true' EXIT
+          curl --retry 20 --retry-delay 1 --retry-connrefused --fail http://localhost:7860/_stcore/health

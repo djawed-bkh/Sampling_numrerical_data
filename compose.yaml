@@ -1,0 +1,33 @@
+services:
+  api:
+    build: .
+    command: ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      SAMPLER_POSTGRES_URL: postgresql+psycopg://sampler:localdemo@postgres:5432/sampler
+    depends_on:
+      postgres:
+        condition: service_healthy
+  ui:
+    build: .
+    command: ["python", "-m", "streamlit", "run", "frontend/app.py", "--server.address=0.0.0.0", "--server.port=7860", "--server.maxUploadSize=5"]
+    ports: ["127.0.0.1:7860:7860"]
+    environment:
+      SAMPLER_API: http://api:8000
+    depends_on: [api]
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sampler
+      POSTGRES_PASSWORD: localdemo
+      POSTGRES_DB: sampler
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./examples/sensors.sql:/docker-entrypoint-initdb.d/sensors.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sampler"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+volumes:
+  postgres-data:
