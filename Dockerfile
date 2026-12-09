@@ -16,6 +16,7 @@ COPY backend/ backend/
 RUN pip install --no-cache-dir .
 COPY --from=java-build /build/sampler-cli/target/sampler-cli.jar ./
 COPY frontend/ frontend/
+COPY .streamlit/ .streamlit/
 COPY examples/ examples/
 COPY scripts/ scripts/
 USER sampler
